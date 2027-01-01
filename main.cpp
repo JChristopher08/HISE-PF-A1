@@ -17,6 +17,26 @@ string statusToString(gameStatus status) {
             return "";
     }
 }
+
+string minToTime(int mins) {
+    //converts minutes to HH:MM format
+    string stringHours;
+    string stringMinutes;
+    int hours = mins / 60;
+    int minutes = mins % 60;
+    if (hours < 10) {
+        stringHours = "0" + to_string(hours);
+    } else {
+        stringHours = to_string(hours);
+    }
+    if (minutes < 10) {
+        stringMinutes = "0" + to_string(minutes);
+    } else {
+        stringMinutes = to_string(minutes);
+    }
+    string time = stringHours + ":" + stringMinutes;
+    return time;
+}
 //main class for all games in the game library
 class Game {
 private:
@@ -36,13 +56,16 @@ public:
         status = s;
         playtime = p;
     }
-    void Display() {
+    void Display(int i) {
+        //outputs all data in 1 line separated by '|'
+        cout << "ID: " << i << " | ";
         cout << "Name: " << name << " | ";
         cout << "Genre: " << genre << " | ";
         cout << "Category: " << category << " | ";
         cout << "Developer: " << developer << " | ";
         cout << "Status: " << statusToString(status) << " | ";
-        cout << "Playtime: " << playtime << endl;
+        string HHMM = minToTime(playtime);
+        cout << "Playtime: " << HHMM << endl;
     }
 };
 void EndFunction() {
@@ -75,7 +98,8 @@ Game CreateGame() {
 
     cout << "--- Add Game ---" << endl;
     cout << "Name: ";
-    getline(cin, name);
+    //cin >> ws will disregard any previous whitespace
+    getline(cin >> ws, name);
 
     cout << "Genre: ";
     getline(cin, genre);
@@ -88,11 +112,15 @@ Game CreateGame() {
     cout << "2) InProgress" << endl;
     cout << "3) Completed" << endl;
     cout << "> ";
+    //input validation to ensure input is an int between 1 and 3
     while (!(cin >> statusSelect) || statusSelect < 1 || statusSelect > 3) {
-        cout << "Invalid Input (1)" << endl;
+        cout << "Invalid Input (CG0)" << endl;
         cout <<"Try Again > ";
+        //clear input
         cin.clear();
-    };
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
+    }
     switch (statusSelect) {
         case 1:
             status = gameStatus::want;
@@ -104,20 +132,32 @@ Game CreateGame() {
             status = gameStatus::completed;
             break;
         default:
-            cout << "Invalid selection" << endl;
+            cout << "Invalid selection (CG1)" << endl;
             status = gameStatus::uninit;
             break;
     }
     cout << "Playtime (minutes): ";
-    cin >> playtime;
+    while (!(cin >> playtime)) {
+        cout << "Invalid Input (CG2)" << endl;
+        cout <<"Try Again > ";
+        //clear input
+        cin.clear();
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
+    };
+    //ensures there is no potential errors about to get passed back to DisplayMenu()
+    cin.ignore(10000, '\n');
     return Game{name, genre, developer, status, playtime};
 }
 void DisplayLibrary() {
+    //check whether library is empty
     if (library.empty() == true) {
         cout << "No Games Found" << endl;
-    }
-    for (int i = 0; i < library.size(); i++) {
-        library[i].Display();
+    } else {
+        //loops through the library and uses the Display method to output the game's info
+        for (int i = 0; i < library.size(); i++) {
+            library[i].Display(i);
+        }
     };
     EndFunction();
 
@@ -125,8 +165,44 @@ void DisplayLibrary() {
 int SearchGames() {
     return 0;
 }
-int EditMenu() {
+int UpdateGame() {
     return 0;
+}
+int DeleteGame() {
+    return 0;
+}
+void EditMenu() {
+    int menuNavigation;
+    cout << "--- Edit Library ---" << endl;
+    cout << "1) Add Game" << endl;
+    cout << "2) Edit Game " << endl;
+    cout << "3) Remove Game " << endl;
+    cout << "4) Go Back" << endl;
+    cout << "> ";
+    while (!(cin >> menuNavigation) || menuNavigation < 1 || menuNavigation > 4) {
+        cout << "Invalid Input (1)" << endl;
+        cout <<"Try Again > ";
+        //clear input
+        cin.clear();
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
+    };
+    switch (menuNavigation) {
+        case 1:
+            library.push_back(CreateGame());
+            break;
+        case 2:
+            UpdateGame();
+            break;
+        case 3:
+            DeleteGame();
+            break;
+        case 4:
+            break;
+        default:
+            cout << "Invalid Input (EM0)" << endl;
+            break;
+    }
 }
 
 bool DisplayMenu() {
@@ -137,11 +213,16 @@ bool DisplayMenu() {
     cout << "3) Edit Library " << endl;
     cout << "4) Exit" << endl;
     cout << "> ";
+    //input validation, ensures input is an integer between 1 and 4
     while (!(cin >> menuNavigation) || menuNavigation < 1 || menuNavigation > 4) {
-        cout << "Invalid Input (1)" << endl;
+        cout << "Invalid Input (DM0)" << endl;
         cout <<"Try Again > ";
+        //clear input
         cin.clear();
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
     };
+    //runs the specific function based on the input
     switch (menuNavigation) {
         case 1:
             DisplayLibrary();
@@ -153,15 +234,21 @@ bool DisplayMenu() {
             EditMenu();
             break;
         case 4:
+            //when this function returns false it will end the loop displaying the menu
+            //I chose this approach over using the standard exit(0) as i feel it flows smoother
             return false;
             break;
         default:
-            cout << "Invalid Input (0)" << endl;
+            //this line should never be outputted due to the validation above
+            cout << "Invalid Input (DM1)" << endl;
+            break;
     }
     return true;
 }
 int main(){
+    //initialise default data
     init();
+    //menu loop, until exiting the menu will always be displayed
     while (DisplayMenu()){};
     return 0;
     }
