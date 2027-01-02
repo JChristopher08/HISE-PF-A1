@@ -100,7 +100,7 @@ string Lowercase(string text) {
     return newText;
 }
 //Allows the user to add games to their library
-Game CreateGame() {
+Game CreateGame(string type) {
     string name;
     string genre;
     string developer;
@@ -108,7 +108,7 @@ Game CreateGame() {
     int statusSelect;
     int playtime;
 
-    cout << "--- Add Game ---" << endl;
+    cout << "---  " << type << " Game ---" << endl;
     cout << "Name: ";
     //cin >> ws will disregard any previous whitespace
     getline(cin >> ws, name);
@@ -201,7 +201,44 @@ void SearchGames() {
     EndFunction();
 }
 int UpdateGame() {
-    return 0;
+    bool loop;
+    int gameID;
+    //Library size has 1 taken away from it to avoid index errors
+    int librarySize = library.size() - 1;
+    cout << librarySize << endl;
+    cout << library.size() << endl;
+    cout << "--- Update Game ---" << endl;
+    cout << "Game ID: ";
+    while (!(cin >> gameID) || gameID < 0 || gameID > librarySize) {
+        cout << "Input must be an integer between 0 and " << librarySize << " (UG0)" << endl;
+        cout <<"Try Again > ";
+        //clear input
+        cin.clear();
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
+    };
+    library[gameID].Display(gameID);
+    string menuNav;
+    cout << "Would you like to edit this game? (Y/N)" << endl;
+    cin >> menuNav;
+    menuNav = Lowercase(menuNav);
+    //Will keep asking for input until it's either 'y' or 'n'
+    //It is using the Lowercase function just to ensure someone doesn't type "Y" and it breaks
+    while (menuNav != "y" && menuNav != "n") {
+        cout << "Try Again > ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cin >> menuNav;
+        menuNav = Lowercase(menuNav);
+    }
+    if (menuNav == "y") {
+        library[gameID] = CreateGame("Update");
+        library[gameID].Display(gameID);
+        EndFunction();
+        return 1;
+    } else {
+        return 0;
+    }
 }
 int DeleteGame() {
     return 0;
@@ -215,7 +252,7 @@ void EditMenu() {
     cout << "4) Go Back" << endl;
     cout << "> ";
     while (!(cin >> menuNavigation) || menuNavigation < 1 || menuNavigation > 4) {
-        cout << "Invalid Input (1)" << endl;
+        cout << "Invalid Input (EM0)" << endl;
         cout <<"Try Again > ";
         //clear input
         cin.clear();
@@ -224,7 +261,7 @@ void EditMenu() {
     };
     switch (menuNavigation) {
         case 1:
-            library.push_back(CreateGame());
+            library.push_back(CreateGame("Create"));
             break;
         case 2:
             UpdateGame();
@@ -235,7 +272,7 @@ void EditMenu() {
         case 4:
             break;
         default:
-            cout << "Invalid Input (EM0)" << endl;
+            cout << "Invalid Input (EM1)" << endl;
             break;
     }
 }
