@@ -2,6 +2,7 @@
 #include <vector>
 #include <cctype>
 using namespace std;
+
 //enumeration for the game's status
 enum class gameStatus {uninit,want,inProgress,completed};
 string statusToString(gameStatus status) {
@@ -19,8 +20,8 @@ string statusToString(gameStatus status) {
     }
 }
 
+//converts minutes to HH:MM format
 string minToTime(int mins) {
-    //converts minutes to HH:MM format
     string stringHours;
     string stringMinutes;
     int hours = mins / 60;
@@ -38,6 +39,7 @@ string minToTime(int mins) {
     string time = stringHours + ":" + stringMinutes;
     return time;
 }
+
 //main class for all games in the game library
 class Game {
 private:
@@ -57,8 +59,9 @@ public:
         status = s;
         playtime = p;
     }
+
+    //outputs all data in 1 line separated by '|'
     void Display(int i) {
-        //outputs all data in 1 line separated by '|'
         cout << "ID: " << i << " | ";
         cout << "Name: " << name << " | ";
         cout << "Genre: " << genre << " | ";
@@ -68,17 +71,24 @@ public:
         string HHMM = minToTime(playtime);
         cout << "Playtime: " << HHMM << endl;
     }
+
+    //function used to get the value of name from the private area
     string GetName() {
         return name;
     }
 };
+
+//used at the end of every function so the user has time to read before being thrown to the menu
 void EndFunction() {
     string goBack;
     cout << "--- Type Anything to Return ---" << endl;
     cin >> goBack;
 }
+
 //creates the vector which will contain all games in the library
 vector<Game> library;
+
+//This function is called at the start to add the basic games to it
 void init(){
     Game game("Geometry Dash","Rhythm","RobTop",gameStatus::completed,33600);
     Game game2("Elden Ring", "Action RPG", "FromSoftware", gameStatus::completed, 7200);
@@ -91,6 +101,8 @@ void init(){
     library.push_back(game4);
     library.push_back(game5);
 }
+
+//makeshift "tolower" for entire strings
 string Lowercase(string text) {
     string newText;
     for (char letter : text) {
@@ -99,6 +111,7 @@ string Lowercase(string text) {
     }
     return newText;
 }
+
 //Allows the user to add games to their library
 Game CreateGame(string type) {
     string name;
@@ -161,6 +174,8 @@ Game CreateGame(string type) {
     cin.ignore(10000, '\n');
     return Game{name, genre, developer, status, playtime};
 }
+
+//Allows user to view the entire library
 void DisplayLibrary() {
     //check whether library is empty
     if (library.empty() == true) {
@@ -174,6 +189,8 @@ void DisplayLibrary() {
     EndFunction();
 
 }
+
+//Function to search games by name and output all data for each match
 void SearchGames() {
     string searchQuery;
     bool found = false;
@@ -200,6 +217,8 @@ void SearchGames() {
     }
     EndFunction();
 }
+
+//Essentially creates a new game replacing the existing one but retaining index
 int UpdateGame() {
     if (library.empty()) {
         cout << "No Games Found" << endl;
@@ -243,6 +262,8 @@ int UpdateGame() {
         return 0;
     }
 }
+
+//Allows the user to delete games
 int DeleteGame() {
     cout << "--- Delete Game ---" << endl;
     if (library.empty()) {
@@ -304,6 +325,8 @@ int DeleteGame() {
         return 0;
     }
 }
+
+//Submenu containing anything that revolves around editing the vector
 void EditMenu() {
     int menuNavigation;
     cout << "--- Edit Library ---" << endl;
@@ -338,6 +361,7 @@ void EditMenu() {
     }
 }
 
+//This entire function is the main menu the user will see when launching
 bool DisplayMenu() {
     int menuNavigation;
     cout << "--- Main Menu ---" << endl;
@@ -378,6 +402,7 @@ bool DisplayMenu() {
     }
     return true;
 }
+
 int main(){
     //initialise default data
     init();
