@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <cctype>
 using namespace std;
 //enumeration for the game's status
 enum class gameStatus {uninit,want,inProgress,completed};
@@ -86,6 +87,14 @@ void init(){
     library.push_back(game3);
     library.push_back(game4);
     library.push_back(game5);
+}
+string Lowercase(string text) {
+    string newText;
+    for (char letter : text) {
+        char c = tolower(letter);
+        newText += c;
+    }
+    return newText;
 }
 //Allows the user to add games to their library
 Game CreateGame() {
@@ -248,7 +257,7 @@ bool DisplayMenu() {
 int main(){
     //initialise default data
     init();
-    //menu loop, until exiting the menu will always be displayed
+    //menu loop, until exiting the menu will always be displayed  
     while (DisplayMenu()){};
     return 0;
     }
