@@ -176,7 +176,7 @@ void DisplayLibrary() {
 }
 void SearchGames() {
     string searchQuery;
-    bool found;
+    bool found = false;
     cout << "--- Search Games ---" << endl;
     cout << "Search Query: ";
     cin >> searchQuery;
@@ -201,12 +201,14 @@ void SearchGames() {
     EndFunction();
 }
 int UpdateGame() {
-    bool loop;
+    if (library.empty()) {
+        cout << "No Games Found" << endl;
+        EndFunction();
+        return 0;
+    }
     int gameID;
     //Library size has 1 taken away from it to avoid index errors
     int librarySize = library.size() - 1;
-    cout << librarySize << endl;
-    cout << library.size() << endl;
     cout << "--- Update Game ---" << endl;
     cout << "Game ID: ";
     while (!(cin >> gameID) || gameID < 0 || gameID > librarySize) {
@@ -225,6 +227,7 @@ int UpdateGame() {
     //Will keep asking for input until it's either 'y' or 'n'
     //It is using the Lowercase function just to ensure someone doesn't type "Y" and it breaks
     while (menuNav != "y" && menuNav != "n") {
+        cout << "Invalid Input (UG1)" << endl;
         cout << "Try Again > ";
         cin.clear();
         cin.ignore(10000, '\n');
@@ -241,7 +244,65 @@ int UpdateGame() {
     }
 }
 int DeleteGame() {
-    return 0;
+    cout << "--- Delete Game ---" << endl;
+    if (library.empty()) {
+        cout << "No Games Found" << endl;
+        EndFunction();
+        return 0;
+    }
+    int gameID;
+    //Library size has 1 taken away from it to avoid index errors.
+    int librarySize = library.size() - 1;
+    cout << "Game ID: ";
+    while (!(cin >> gameID) || gameID < 0 || gameID > librarySize) {
+        cout << "Input must be an integer between 0 and " << librarySize << " (DG0)" << endl;
+        cout <<"Try Again > ";
+        //clear input
+        cin.clear();
+        //ignore input (to prevent inf loop)
+        cin.ignore(10000, '\n');
+    };
+    library[gameID].Display(gameID);
+    string gameName = library[gameID].GetName();
+    string menuNav;
+    cout << "Would you like to delete this game? (Y/N)" << endl;
+    cin >> menuNav;
+    menuNav = Lowercase(menuNav);
+    //Will keep asking for input until it's either 'y' or 'n'
+    //It is using the Lowercase function just to ensure someone doesn't type "Y" and it breaks
+    while (menuNav != "y" && menuNav != "n") {
+        cout << "Invalid Input (DG1)" << endl;
+        cout << "Try Again > ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cin >> menuNav;
+        menuNav = Lowercase(menuNav);
+    }
+    if (menuNav == "y") {
+        string confirm;
+        cout << "This action is irreversible" << endl;
+        cout << "Are you sure you want to delete " << gameName << "? (Y/N)" << endl;
+        cin >> confirm;
+        confirm = Lowercase(confirm);
+        //Will keep asking for input until it's either 'y' or 'n'
+        //It is using the Lowercase function just to ensure someone doesn't type "Y" and it breaks
+        while (confirm != "y" && confirm != "n") {
+            cout << "Invalid Input (DG2)" << endl;
+            cout << "Try Again > ";
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cin >> confirm;
+            confirm = Lowercase(confirm);
+        }
+        if (confirm == "y") {
+            library.erase(library.begin() + gameID);
+            cout << "Deleted Game: " << gameName << endl;
+            EndFunction();
+        }
+        return 1;
+    } else {
+        return 0;
+    }
 }
 void EditMenu() {
     int menuNavigation;
