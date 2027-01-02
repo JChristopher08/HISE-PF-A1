@@ -68,6 +68,9 @@ public:
         string HHMM = minToTime(playtime);
         cout << "Playtime: " << HHMM << endl;
     }
+    string GetName() {
+        return name;
+    }
 };
 void EndFunction() {
     string goBack;
@@ -171,8 +174,31 @@ void DisplayLibrary() {
     EndFunction();
 
 }
-int SearchGames() {
-    return 0;
+void SearchGames() {
+    string searchQuery;
+    bool found;
+    cout << "--- Search Games ---" << endl;
+    cout << "Search Query: ";
+    cin >> searchQuery;
+    //We make the Query and the game name lowercase to help match them
+    searchQuery = Lowercase(searchQuery);
+    //we have to create a value that increments based on the vectors index for Display()
+    int i = 0;
+    //we reference game to prevent it making a full copy to help speed
+    for (Game& game : library) {
+        //get the name of the current game the for loop is looking at
+        string gameName = Lowercase(game.GetName());
+        //this if statement is saying "is the query in the game"
+        if (gameName.find(searchQuery) != string::npos) {
+            game.Display(i);
+            found = true;
+        }
+        i++;
+    }
+    if (!found) {
+        cout << "No Matches Found" << endl;
+    }
+    EndFunction();
 }
 int UpdateGame() {
     return 0;
@@ -257,7 +283,7 @@ bool DisplayMenu() {
 int main(){
     //initialise default data
     init();
-    //menu loop, until exiting the menu will always be displayed  
+    //menu loop, until exiting the menu will always be displayed
     while (DisplayMenu()){};
     return 0;
     }
